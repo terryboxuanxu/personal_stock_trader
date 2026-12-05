@@ -1,4 +1,5 @@
 """只在本机运行的模拟账户与 Alpaca IEX 行情代理。"""
+from market_data import public_data, valid
 import json
 import os
 import sqlite3
@@ -35,6 +36,8 @@ class Handler(BaseHTTPRequestHandler):
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
+        if self.path.startswith(("/api/history?", "/api/quotes?", "/api/directory")):
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -42,6 +45,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path)
+        if path.path in ("/catalog.js","/research.js"):
+            return self.send((ROOT / path.path[1:]).read_bytes(), mime="text/javascript")
+        if path.path in ("/api/history","/api/quotes","/api/directory"):
+            try:
+                result = public_data(path.path, urllib.parse.parse_qs(path.query))
+                return self.send(result)
+            except (ValueError, KeyError, IndexError, TypeError, OSError):
+                return self.send({"error":"数据源暂不可用或该证券无此区间行情。"},503)
         if path.path in ("/", "/index.html"):
             return self.send((ROOT / "index.html").read_bytes(), mime="text/html")
         if path.path == "/api/journal":
@@ -50,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send([json.loads(row[0]) for row in rows])
         if path.path == "/api/market":
             symbol = urllib.parse.parse_qs(path.query).get("symbol", [""])[0]
-            if symbol in SYMBOLS:
+            if valid(symbol):
                 try:
                     return self.send(market(symbol))
                 except ValueError as exc:
@@ -60,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send({}, 404)
 
     def do_POST(self):
-        if self.path != "/api/journal" or self.headers.get("Origin") != "http://" + self.headers.get("Host", "") or self.headers.get("Host") not in ("127.0.0.1:8765","localhost:8765"):
+        if self.path != "/api/journal" or self.headers.get("Origin") != "http://" + self.headers.get("Host", "") or self.headers.get("Host") not in ("127.0.0.1:8766","localhost:8766"):
             return self.send({}, 403)
         try:
             size = int(self.headers.get("Content-Length", 0))
@@ -68,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
             packet = json.loads(self.rfile.read(size))
             entry = packet["entry"]
-            if entry["symbol"] not in SYMBOLS or entry["action"] not in ("买入","卖出","观察"):
+            if not valid(entry["symbol"]) or entry["action"] not in ("买入","卖出","观察"):
                 raise ValueError()
             with sqlite3.connect(DB) as db:
                 db.execute("BEGIN IMMEDIATE")
@@ -83,5 +94,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with sqlite3.connect(DB) as db:
         db.execute("CREATE TABLE IF NOT EXISTS journal(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
-    print("Open http://127.0.0.1:8765", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+    print("Open http://127.0.0.1:8766", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", 8766), Handler).serve_forever()
