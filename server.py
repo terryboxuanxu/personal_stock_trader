@@ -1,5 +1,6 @@
 """只在本机运行的模拟账户与 Alpaca IEX 行情代理。"""
 from market_data import public_data, valid
+from daily import daily
 import json
 import os
 import sqlite3
@@ -36,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
         body = data if isinstance(data, bytes) else json.dumps(data).encode()
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
-        if self.path.startswith(("/api/history?", "/api/quotes?", "/api/directory")):
+        if self.path.startswith(("/api/history?", "/api/quotes?", "/api/directory","/api/brief","/api/picks")):
             self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -45,6 +46,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urllib.parse.urlsplit(self.path)
+        if path.path in ("/api/picks","/api/brief"):
+            watch=tuple(dict.fromkeys(urllib.parse.parse_qs(path.query).get("watch",["NVDA,AAPL"])[0].split(",")))
+            if len(watch)>3 or not all(valid(s) for s in watch):
+                return self.send({"error":"无效观察名单"},400)
+            try:
+                return self.send(daily(path.path,watch,int(time.time()//900)))
+            except (OSError,ValueError,sqlite3.Error):
+                return self.send({"error":"暂时无法生成，请稍后重试。"},503)
         if path.path in ("/catalog.js","/research.js"):
             return self.send((ROOT / path.path[1:]).read_bytes(), mime="text/javascript")
         if path.path in ("/api/history","/api/quotes","/api/directory"):
