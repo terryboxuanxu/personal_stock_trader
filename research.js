@@ -91,6 +91,48 @@
       $('historyStatus').textContent='公开历史行情 · '+p.interval+' 采样 · 报价可能延迟 · 每分钟查询 · 实际覆盖 '+date(points[0][0])+' — '+date(points.at(-1)[0])+' ET';draw();
     }catch{if(id===epoch)$('historyStatus').textContent=(points.length?'刷新失败，保留上次数据。':'该区间暂无可用行情。')+(local?' 请启动本机行情服务或打开本机工作台。':' 请稍后重试。')}
   }
+   // The daily views use public history and licensed publishers' linked headlines.
+  const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
+  const et=t=>new Date(t).toLocaleString('zh-CN',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET';
+  let watch=['NVDA','AAPL'], briefVersion=0;
+  try{const saved=JSON.parse(localStorage.getItem('guanshi.briefWatch')||'null');if(Array.isArray(saved)&&saved.length===2)watch=saved}catch{}
+  function newsLine(row){
+    const el=document.createElement('article');el.className='newsItem';
+    const a=make('a',row.title);a.href=row.url;a.target='_blank';a.rel='noopener noreferrer';
+    el.append(a,make('small',row.source+' · '+et(row.time*1000)));return el;
+  }
+  async function loadBrief(){
+    const version=++briefVersion;
+    try{
+      const d=await read('/api/brief?watch='+encodeURIComponent(watch.join(',')));if(version!==briefVersion)return;
+      $('briefDay').textContent=d.day+' · 08:00 ET';
+      $('briefLead').replaceChildren(make('h3','市场头条'),d.top?newsLine(d.top):make('p','截至截稿时间，所连新闻源暂无可用头条。'));
+      $('briefWatch').replaceChildren(...d.watch.map(s=>{
+        const row=document.createElement('div');row.append(make('b',s));
+        const news=d.notes.find(n=>n.symbol===s);
+        row.append(news?newsLine(news):make('p','本期暂无新增报道。'));return row;
+      }));
+      $('briefStatus').textContent=d.failures.length?'部分来源暂不可用：'+d.failures.join('、'):'收录截稿前 24 小时的报道 · 标题保留来源原文。';
+    }catch{if(version!==briefVersion)return;$('briefStatus').textContent='日报加载失败，请检查本机服务后刷新。'}
+  }
+  $('useForBrief').onclick=()=>{if(watch.includes(symbol)){$('briefStatus').textContent=symbol+' 已在日报名单中。';return}
+    watch=['NVDA',symbol];try{localStorage.setItem('guanshi.briefWatch',JSON.stringify(watch))}catch{}
+    $('briefWatch').replaceChildren();$('briefStatus').textContent='正在加载 NVDA 和 '+symbol+' 的消息…';loadBrief()
+  };
+  async function loadPicks(){
+    try{
+      const p=await read('/api/picks');
+      $('pickSession').textContent=p.weekend?'周末休市 · 下一交易日观察':'基于最近可用收盘价 · 模拟候选';
+      $('pickList').replaceChildren(...p.picks.map(row=>{
+        const card=document.createElement('article'),button=make('button','查看走势');
+        card.append(make('h3',row.symbol),make('small',row.date+' 收盘 · $'+raw(row.price)),make('p','20 日涨幅 +'+(row.gain*100).toFixed(2)+'%'),make('p','同期最大回撤 '+(row.drawdown*100).toFixed(2)+'%'));
+        button.onclick=()=>{period='1m';choose(row.symbol);$('historyTitle').scrollIntoView({behavior:'smooth',block:'center'})};card.append(button);return card;
+      }));
+      if(!p.picks.length)$('pickList').append(make('p',p.covered?'本次可用样本中没有符合条件的候选。':'未取得可用行情，暂缓推荐。'));
+      $('pickStatus').textContent='行情覆盖 '+p.covered+'/'+p.pool.length+' · 筛选池 '+p.pool.join('、')+' · 数据源 Yahoo Finance。';
+    }catch{$('pickStatus').textContent='选股数据未能刷新，请核对卡片日期。'}
+  }
+  loadBrief();loadPicks();setInterval(()=>{if(!document.hidden){loadBrief();loadPicks()}},900000);
   list();refreshDirectory();historyLoad();window.addEventListener('resize',draw);
   setInterval(()=>{if(!document.hidden){list();historyLoad(true)}},60000);
   setInterval(refreshDirectory,3600000);
