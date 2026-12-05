@@ -3,12 +3,15 @@
 <title>观市 · 个人模拟交易室</title>
 <style>
 :root{--ink:#19271e;--green:#26744e;--line:#dfe5dc;--muted:#5c6a60;--red:#ae4d48;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:#f2f4ef}*{box-sizing:border-box}body{margin:0}header{background:#142b22;color:white;padding:16px max(4vw,20px);display:flex;align-items:center;gap:15px}header strong{font-size:23px;letter-spacing:3px}header span{color:#c4d6c9}header small{margin-left:auto;color:#cfdfbd}.logo{display:inline-grid;grid-template-columns:repeat(3,4px);gap:3px;align-items:end;padding:8px;background:#c7e795;border-radius:7px;height:33px}.logo i{background:#254c31;height:8px}.logo i:nth-child(2){height:13px}.logo i:last-child{height:18px}main{max-width:1540px;margin:auto;padding:28px 4vw}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-1px}h2{font-size:19px}small,label,.muted{font-size:14px;color:var(--muted)}.row,.head,.tabs,.metrics,.quote{display:flex;align-items:center;gap:10px}.head{justify-content:space-between;flex-wrap:wrap;margin-bottom:17px}.metrics{margin:18px 0;gap:0;border:1px solid var(--line);border-radius:12px;background:#fff}.metric{flex:1;padding:16px 22px}.metric+.metric{border-left:1px solid var(--line)}.metric b{display:block;font:600 clamp(18px,2vw,29px)/1.5 ui-monospace,Consolas,monospace}.grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(285px,1fr);gap:16px}.panel{border:1px solid var(--line);border-radius:13px;background:#fff;padding:21px;min-width:0}.watch{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 18px}.watch button{min-width:90px}button,select,input,textarea{font:inherit}button,select{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);cursor:pointer;font-size:14px}button:hover{border-color:#6b997c}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #387d55}button.on{background:#eaf2e3;border-color:#a5c595;color:#2b573a;font-weight:650}.quote b{font:600 34px ui-monospace,monospace}.quote span{font-size:14px}.up{color:var(--green)}.down{color:var(--red)}canvas{width:100%;height:245px;display:block;margin:12px 0 4px}.axis{display:flex;justify-content:space-between;font:13px monospace;color:var(--muted)}.detail{border-top:1px solid var(--line);padding-top:12px;margin-top:13px}.tabs button{flex:1}.form{display:grid;gap:11px;margin-top:15px}label{display:grid;gap:4px}input,textarea{border:1px solid #cdd7cc;border-radius:7px;padding:9px 11px;width:100%;color:var(--ink)}textarea{resize:vertical;min-height:64px}.primary{padding:11px;background:#244b36;color:white;border:0;font-weight:bold}.primary:disabled{background:#89968e;cursor:default}.bottom{margin-top:16px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.scroll{overflow:auto}#notice,#lesson{color:var(--green);font-size:14px}#risk{color:var(--red)}.empty{padding:20px 0;color:var(--muted)}@media(max-width:820px){.grid{grid-template-columns:1fr}main{padding:18px 14px}.panel{padding:15px}.metric{padding:11px}.metric b{font-size:17px}header small{display:none}}@media(max-width:470px){.metrics{flex-wrap:wrap}.metric{flex:1 1 50%}.metric:nth-child(3){border:0}.head{gap:8px}header span{font-size:14px}canvas{height:210px}}
+[hidden]{display:none!important}dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:12px;padding:22px}dialog::backdrop{background:#142b2266}
 </style><header><b class="logo" aria-hidden="true"><i></i><i></i><i></i></b><strong>观市</strong><span>个人模拟交易室</span><small>私人工作区 · 美股</small></header>
 <main><div class="head"><h1>交易工作台</h1><label>行情来源<select id="source"><option value="demo">模拟分钟回放</option><option value="iex">Alpaca IEX · 行情观察</option></select></label></div>
 <div class="metrics" id="metrics"></div><div class="grid"><section class="panel"><div class="head"><h2>观察名单</h2><small id="clock"></small></div><div id="watch" class="watch"></div>
 <div class="head"><div><h2 id="name"></h2><div class="quote"><b id="price"></b><span id="delta"></span></div></div><button id="freeze">定格读图</button></div><small id="marketStatus"></small><canvas id="chart" aria-label="一分钟蜡烛图与成交量，绿色上涨，红色下跌"></canvas><div class="axis" id="axis"></div><div class="detail"><small id="ohlc"></small></div></section>
-<section class="panel"><div class="head"><h2>模拟下单</h2><small id="target"></small></div><div id="actions" class="tabs"></div><form id="ticket" class="form"><label id="sizeLabel">金额（美元）<input id="amount" type="number" min="1" step=".01" value="25" required></label><button type="button" id="all" hidden>卖出全部持仓</button><small id="estimate"></small><label>我的判断<textarea id="reason" maxlength="600" required placeholder="我看到了什么？为什么现在行动？"></textarea></label><button id="submit" class="primary">确认模拟买入</button><div role="status" id="notice"></div></form><div class="detail"><h2>读图练习</h2><small>先写下你的判断，再查看这根分钟线的解读。</small><div><button id="teach">查看本根解读</button></div><p id="lesson"></p></div></section></div>
-<section class="panel bottom"><div class="head"><h2 id="tableTitle">模拟持仓</h2><div class="tabs" id="views"></div></div><div class="scroll" id="records"></div></section></main>
+<section class="panel"><div class="head"><h2>模拟下单</h2><small id="target"></small></div><div id="actions" class="tabs"></div><form id="ticket" class="form"><label id="sizeLabel">金额（美元）<input id="amount" type="number" min="1" step=".01" value="25" required></label><button type="button" id="all" hidden>卖出全部持仓</button><small id="estimate"></small><label id="observation" hidden>我的观察<textarea id="reason" maxlength="600" placeholder="我看到了什么？为什么现在行动？"></textarea></label><button id="submit" class="primary">确认模拟买入</button><div role="status" id="notice"></div><button type="button" id="lastNote" hidden>补记这笔成交（选填）</button></form><div class="detail"><h2>读图练习</h2><small>先写下你的判断，再查看这根分钟线的解读。</small><div><button id="teach">查看本根解读</button></div><p id="lesson"></p></div></section></div>
+<section class="panel bottom"><h2>买入到价提醒</h2><small>按卖一价触发一次。页面开启时监测已设提醒的股票；浏览器后台可能延迟。</small>
+<form id="alertForm" class="watch"><select aria-label="提醒股票" id="alertSymbol"><option>NVDA</option><option>AAPL</option><option>MSFT</option></select><input id="alertPrice" aria-label="目标买价（美元）" style="width:155px" type="number" step=".01" min=".01" required placeholder="目标买价（美元）"><button>保存到价提醒</button><button type="button" id="notifyPermission">启用桌面通知</button></form><small id="alertSource"></small><div role="status" id="alertStatus"></div><div id="alertList"></div></section>
+<section class="panel bottom"><div class="head"><h2 id="tableTitle">模拟持仓</h2><div class="tabs" id="views"></div></div><div class="scroll" id="records"></div></section></main><dialog id="noteDialog" aria-labelledby="noteTitle"><form class="form" id="noteForm"><h2 id="noteTitle">成交后补记</h2><small id="noteTrade"></small><label>复盘备注<textarea id="noteText" maxlength="600" placeholder="想留给以后复盘的一句话"></textarea></label><small id="noteStatus" role="status"></small><div class="tabs"><button type="button" id="closeNote">关闭</button><button class="primary" id="saveNote">保存补记</button></div></form></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), names={NVDA:'英伟达',AAPL:'苹果',MSFT:'微软'},starts={NVDA:128,AAPL:217,MSFT:410};
@@ -17,6 +20,37 @@ const fmt=t=>new Date(t).toLocaleTimeString('zh-CN',{timeZone:'America/New_York'
 const base=Date.UTC(2026,11,4,14,30);
 let symbol='NVDA',action='买入',view='持仓',mode='demo',bars=[],frozen=null,logs=[],busy=false,ready=false,liquidate=false,step=60,live=null,request=0,statusText='';
 const series={};
+let lastTrade=null, noteTarget=null;
+const tradeKey=e=>e.id||[e.at,e.symbol,e.action,e.price,e.qty].join('|');
+function openNote(trade){
+ noteTarget=trade;
+ $('noteTrade').textContent=trade.symbol+' · '+trade.action+' '+shares(trade.qty)+' 股 · '+money(trade.price);
+ $('noteText').value='';$('noteStatus').textContent='';$('noteDialog').showModal();
+}
+$('lastNote').onclick=()=>{if(lastTrade)openNote(lastTrade)};
+$('closeNote').onclick=()=>$('noteDialog').close();
+async function appendRecord(entry){
+ if(local){
+   const previous=JSON.parse(localStorage.getItem(key)||'[]');
+   if(previous.length!==logs.length)throw Error('账户已更新，请核对后重试。');
+   localStorage.setItem(key,JSON.stringify([...previous,entry]));
+ }else{
+   const res=await fetch('/api/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entry,version:logs.length})});
+   if(!res.ok)throw Error('保存失败，请重试。');
+ }
+ logs.push(entry);
+}
+$('noteForm').onsubmit=async ev=>{
+ ev.preventDefault();const reason=$('noteText').value.trim();
+ if(!reason){$('noteStatus').textContent='可关闭跳过，或写下备注再保存。';return}
+ if($('saveNote').disabled)return;
+ $('saveNote').disabled=true;
+ try{
+   await appendRecord({kind:'tradeNote',action:'观察',target:tradeKey(noteTarget),symbol:noteTarget.symbol,mode:noteTarget.mode,qty:0,total:0,price:0,bar:noteTarget.bar,at:new Date().toISOString(),reason});
+   $('noteDialog').close();$('notice').textContent='成交补记已保存。';
+ }catch(e){$('noteStatus').textContent=e.message;await load()}
+ finally{$('saveNote').disabled=false;render()}
+};
 function demo(s,n){let data=series[s];if(!data){data=series[s]=[]}
  for(let i=data.length;i<=n;i++){let seed=Object.keys(names).indexOf(s)*938+17;const noise=k=>{let x=Math.sin((i+seed)*k)*43758.5453;return x-Math.floor(x)};
  let o=i?data[i-1].c:starts[s], c=Math.max(1,o+(noise(2.8)-.48)*1.3+.2*Math.sin(i/8));data.push({o,c,h:Math.max(o,c)+noise(1.3)*.45,l:Math.min(o,c)-noise(5)*.38,v:100+noise(3.3)*1000,t:base+i*60000});}return data[n]}
@@ -27,7 +61,7 @@ function plot(data){let el=$('chart'),w=el.clientWidth,h=el.clientHeight,d=devic
  let lo=Math.min(...data.map(b=>b.l))-.05,hi=Math.max(...data.map(b=>b.h))+.05,dx=(w-53)/data.length,y=p=>9+(hi-p)/(hi-lo)*(h*.75-10),vol=Math.max(1,...data.map(b=>b.v));
  g.font='12px monospace';for(let j=0;j<5;j++){let p=lo+(hi-lo)*j/4;g.strokeStyle='#e4e9e2';g.beginPath();g.moveTo(0,y(p));g.lineTo(w-50,y(p));g.stroke();g.fillStyle='#647069';g.fillText(p.toFixed(2),w-47,y(p)+4)}
  data.forEach((b,i)=>{let x=(i+.5)*dx,color=b.c>=b.o?'#33815b':'#bc655a';g.strokeStyle=g.fillStyle=color;g.beginPath();g.moveTo(x,y(b.h));g.lineTo(x,y(b.l));g.stroke();g.fillRect(x-dx*.3,Math.min(y(b.o),y(b.c)),Math.max(1,dx*.6),Math.max(1,Math.abs(y(b.c)-y(b.o))));g.globalAlpha=.4;g.fillRect(x-dx*.3,h-b.v/vol*h*.16,dx*.6,b.v/vol*h*.16);g.globalAlpha=1})}
-function table(head,rows){let t=document.createElement('table');[head,...rows].forEach((cells,i)=>{let r=t.insertRow();for(let val of cells){let c=document.createElement(i?'td':'th');c.textContent=val;r.append(c)}});return t}
+function table(head,rows){let t=document.createElement('table');[head,...rows].forEach((cells,i)=>{let r=t.insertRow();for(let val of cells){let c=document.createElement(i?'td':'th');if(val instanceof Node)c.append(val);else c.textContent=val;r.append(c)}});return t}
 function render(){setBars();let data=frozen||bars,b=data.at(-1),{cash,pos}=state(),mv=Object.entries(pos).reduce((v,[s,q])=>v+q*demo(s,step).c,0);
  $('metrics').innerHTML=[['模拟总资产',money(cash+mv)],['可用现金',money(cash)],['持仓市值',money(mv)],['累计盈亏',money(cash+mv-1000)]].map(([l,v])=>'<div class="metric"><small>'+l+'</small><b>'+v+'</b></div>').join('');
  buttons('watch',Object.keys(names),symbol,s=>{symbol=s;clearContext();if(mode==='iex')fetchLive();render()});
@@ -36,19 +70,79 @@ function render(){setBars();let data=frozen||bars,b=data.at(-1),{cash,pos}=state
  plot(data);$('axis').innerHTML=data.length?[data[0],data[Math.floor(data.length/2)],b].map(k=>'<span>'+fmt(k.t)+'</span>').join(''):'';
  $('ohlc').textContent=b?'开 '+money(b.o)+'　高 '+money(b.h)+'　低 '+money(b.l)+'　收 '+money(b.c):'暂无分钟线';$('freeze').textContent=frozen?'返回当前行情':'定格读图';$('freeze').disabled=!b;
  buttons('actions',['买入','卖出','观察'],action,a=>{action=a;liquidate=false;$('notice').textContent='';render()});$('sizeLabel').hidden=action==='观察';$('amount').disabled=action==='观察'||liquidate;$('all').hidden=action!=='卖出';$('all').textContent=liquidate?'取消全部卖出':'卖出全部持仓';
+ $('observation').hidden=action!=='观察';$('reason').required=action==='观察';$('reason').disabled=action!=='观察';
  let exec=b?Math.round((b.c+(action==='卖出'?-.01:.01))*100)/100:0;
  $('estimate').textContent=action==='观察'?'保存当时图表与事前判断':mode==='iex'?'IEX 仅用于行情观察；模拟订单使用演练行情。':frozen?'请返回当前行情后再下单':liquidate?'全部持仓 '+shares(pos[symbol]||0)+' 股':'模拟成交价 '+money(exec)+' · 约 '+shares(exec?Number($('amount').value)/exec:0)+' 股';
  $('submit').textContent=action==='观察'?'保存观察':'确认模拟'+action;$('submit').disabled=busy||!ready||!b||(action!=='观察'&&(!!frozen||mode!=='demo'));
  buttons('views',['持仓','决策日志'],view,v=>{view=v;render()});$('tableTitle').textContent=view==='持仓'?'模拟持仓':'决策日志';
- let rows=view==='持仓'?Object.entries(pos).filter(([,q])=>q>1e-7).map(([s,q])=>[s,shares(q),money(demo(s,step).c),money(q*demo(s,step).c)]):logs.slice().reverse().map(e=>[e.symbol,e.action,e.qty?shares(e.qty):'—',e.price?money(e.price):'—',fmt(e.bar.t),e.reason]);
- $('records').replaceChildren(rows.length?table(view==='持仓'?['股票','股数','演练现价','市值']:['股票','决定','股数','成交价','行情时间 ET','事前理由'],rows):Object.assign(document.createElement('p'),{className:'empty',textContent:view==='持仓'?'暂无持仓。第一笔模拟买入后，在这里查看股数和市值。':'还没有记录。可以先保存一次观察。'}))}
-function clearContext(){frozen=null;live=null;liquidate=false;$('lesson').textContent='';$('notice').textContent='';$('reason').value='';request++}
+ let rows=view==='持仓'?Object.entries(pos).filter(([,q])=>q>1e-7).map(([s,q])=>[s,shares(q),money(demo(s,step).c),money(q*demo(s,step).c)]):logs.filter(e=>e.kind!=='tradeNote').reverse().map(e=>{
+   let cell=document.createElement('div');if(e.reason)cell.textContent=e.reason;
+   if(e.action!=='观察'){
+     for(const note of logs.filter(n=>n.kind==='tradeNote'&&n.target===tradeKey(e))){
+       const line=document.createElement('div');line.textContent='成交后补记 · '+note.reason;cell.append(line);
+     }
+     const button=document.createElement('button');button.textContent='补记';button.onclick=()=>openNote(e);cell.append(button);
+   }
+   return [e.symbol,e.action,e.qty?shares(e.qty):'—',e.price?money(e.price):'—',fmt(e.bar.t),cell]
+ });
+ $('records').replaceChildren(rows.length?table(view==='持仓'?['股票','股数','演练现价','市值']:['股票','决定','股数','成交价','行情时间 ET','观察与补记'],rows):Object.assign(document.createElement('p'),{className:'empty',textContent:view==='持仓'?'暂无持仓。第一笔模拟买入后，在这里查看股数和市值。':'还没有记录。可以先保存一次观察。'}))}
+function clearContext(){$("alertSymbol").value=symbol;frozen=null;live=null;liquidate=false;$('lesson').textContent='';$('notice').textContent='';$('reason').value='';request++}
 async function fetchLive(){let id=++request;statusText='正在读取 IEX 行情';try{if(local)throw Error('请通过本机 Python 服务连接真实行情');let r=await fetch('/api/market?symbol='+symbol),p=await r.json();if(!r.ok)throw Error(p.error||'读取失败');if(id!==request)return;live=p;statusText='Alpaca IEX · 每分钟查询 · 最新报价 '+fmt(p.quote.t)+' ET'+(Date.now()-Date.parse(p.quote.t)>90000?' · 报价非当前':'')}catch(e){if(id!==request)return;live=null;statusText=e.message}render()}
-$('source').onchange=()=>{mode=$('source').value;clearContext();if(mode==='iex')fetchLive();render()};$('freeze').onclick=()=>{frozen=frozen?null:bars.slice();$('lesson').textContent='';render()};$('amount').oninput=render;$('all').onclick=()=>{liquidate=!liquidate;render()};
+$('source').onchange=()=>{mode=$('source').value;drawAlerts();clearContext();if(mode==='iex')fetchLive();render()};$('freeze').onclick=()=>{frozen=frozen?null:bars.slice();$('lesson').textContent='';render()};$('amount').oninput=render;$('all').onclick=()=>{liquidate=!liquidate;render()};
 $('teach').onclick=()=>{let b=(frozen||bars).at(-1);if(!b)return;$('lesson').textContent='美东 '+fmt(b.t)+'：收盘比开盘'+(b.c>=b.o?'高 ':'低 ')+money(Math.abs(b.c-b.o))+'，这根线的高低价差为 '+money(b.h-b.l)+'。仅凭这四个价格无法确定高低点的先后。'};
 async function load(){logs=local?JSON.parse(localStorage.getItem(key)||'[]'):await (await fetch('/api/journal')).json();if(!Array.isArray(logs))throw Error('无法读取账户');ready=true;if(logs.length)step=Math.max(step,...logs.filter(e=>e.mode==='demo').map(e=>Math.round((e.bar.t-base)/60000)));render()}
-$('ticket').onsubmit=async ev=>{ev.preventDefault();if($('submit').disabled)return;let reason=$('reason').value.trim(),bar=(frozen||bars).at(-1),{cash,pos}=state();if(!reason){$('notice').textContent='请写一句你的判断。';return}let price=+(bar.c+(action==='卖出'?-.01:.01)).toFixed(2),total=liquidate?Math.round((pos[symbol]||0)*price*100)/100:+$('amount').value,qty=liquidate?(pos[symbol]||0):total/price;
+$('ticket').onsubmit=async ev=>{ev.preventDefault();if($('submit').disabled)return;let reason=action==='观察'?$('reason').value.trim():'',bar=(frozen||bars).at(-1),{cash,pos}=state();if(action==='观察'&&!reason){$('notice').textContent='请写一句你的判断。';return}let price=+(bar.c+(action==='卖出'?-.01:.01)).toFixed(2),total=liquidate?Math.round((pos[symbol]||0)*price*100)/100:+$('amount').value,qty=liquidate?(pos[symbol]||0):total/price;
  if(action!=='观察'&&(!Number.isFinite(total)||qty<=0||(!liquidate&&total<1)||(action==='买入'&&total>cash)||(action==='卖出'&&qty>(pos[symbol]||0)+1e-10))){$('notice').textContent='请检查金额、可用现金或可卖股数。';return}
- const entry={symbol,action,price:action==='观察'?0:price,total:action==='观察'?0:total,qty:action==='观察'?0:qty,reason,bar,mode,at:new Date().toISOString()};busy=true;render();try{if(local){let previous=JSON.parse(localStorage.getItem(key)||'[]');if(previous.length!==logs.length)throw Error('记录有更新，请核对后重试');localStorage.setItem(key,JSON.stringify([...logs,entry]))}else{let res=await fetch('/api/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entry,version:logs.length})});if(!res.ok)throw Error('保存失败，请核对账户再试')}logs.push(entry);$('reason').value='';liquidate=false;$('notice').textContent='已保存'+action+'记录。'}catch(e){$('notice').textContent=e.message;await load()}finally{busy=false;render()}};
-window.addEventListener('resize',()=>plot(frozen||bars));setInterval(()=>{if(mode==='demo'){step++;render()}},5000);setInterval(()=>{if(mode==='iex')fetchLive()},60000);load().catch(()=>{$('notice').textContent='记录存储不可用，模拟下单已暂停。';render()});render();
+ const entry={symbol,action,price:action==='观察'?0:price,total:action==='观察'?0:total,qty:action==='观察'?0:qty,reason,bar,mode,at:new Date().toISOString()};busy=true;render();try{
+ if(entry.action!=='观察')entry.id=crypto.randomUUID();
+ await appendRecord(entry);
+ $('reason').value='';liquidate=false;
+ if(entry.action==='观察'){$('notice').textContent='观察已保存。'}
+ else{lastTrade=entry;$('lastNote').hidden=false;$('lastNote').textContent='补记 '+entry.symbol+' '+entry.action+'（选填）';$('notice').textContent='模拟'+entry.action+'已成交 · '+money(entry.price)+' × '+shares(entry.qty)+' 股。'}
+ }catch(e){$('notice').textContent=e.message;await load()}finally{busy=false;render()}};
+const alertsKey='guanshi.buyAlerts.v1';
+let alerts=[];
+try{alerts=JSON.parse(localStorage.getItem(alertsKey)||'[]')}catch{}
+function saveAlerts(){localStorage.setItem(alertsKey,JSON.stringify(alerts))}
+function drawAlerts(){
+ $('alertSource').textContent='新提醒的报价来源：'+(mode==='demo'?'模拟回放':'Alpaca IEX');
+ $('alertList').replaceChildren(...alerts.map(rule=>{
+   const row=document.createElement('div');row.className='head detail';
+   const label=document.createElement('span'),source=rule.mode==='demo'?'模拟':'IEX';
+   label.textContent=rule.symbol+' · '+source+' ≤ '+money(rule.target)+' · '+(rule.hit?'已到价 '+money(rule.hit.price)+'（'+fmt(rule.hit.time)+' ET）':rule.status||'监测中');
+   const remove=document.createElement('button');remove.textContent='移除';remove.onclick=()=>{alerts=alerts.filter(a=>a!==rule);saveAlerts();drawAlerts()};
+   row.append(label,remove);return row;
+ }));
+}
+function evaluateAlert(rule,price,time){
+ if(rule.hit||!Number.isFinite(price)||price<=0||price>rule.target)return;
+ rule.hit={price,time};saveAlerts();
+ const msg=rule.symbol+' 已到买入观察价：'+money(price)+'，目标 '+money(rule.target)+'（'+(rule.mode==='demo'?'模拟报价':'IEX 卖一价')+'）。';
+ $('alertStatus').textContent=msg;
+ if('Notification' in window&&Notification.permission==='granted'){try{new Notification('观市 · 买入到价提醒',{body:msg})}catch{}}
+}
+let checkingAlerts=false;
+async function checkAlerts(){
+ if(checkingAlerts)return;checkingAlerts=true;
+ try{await Promise.all(alerts.filter(r=>!r.hit).map(async rule=>{
+   if(rule.mode==='demo'){let b=demo(rule.symbol,step);evaluateAlert(rule,Math.round((b.c+.01)*100)/100,b.t);return}
+   try{
+     if(local)throw Error();
+     const r=await fetch('/api/market?symbol='+rule.symbol);if(!r.ok)throw Error();
+     const {quote:q}=await r.json(),age=Date.now()-Date.parse(q.t);
+     if(!alerts.includes(rule))return;
+     if(!(age>=0&&age<=90000&&q.ap>0)){rule.status='等待新鲜报价';return}
+     rule.status='监测中';evaluateAlert(rule,q.ap,q.t);
+   }catch{rule.status='行情不可用，等待重试'}
+ }))}finally{checkingAlerts=false;drawAlerts()}
+}
+$('alertForm').onsubmit=ev=>{ev.preventDefault();let target=Number($('alertPrice').value),ticker=$('alertSymbol').value;
+ if(!(target>0&&Number.isFinite(target)))return;
+ if(local&&mode==='iex'){$('alertStatus').textContent='IEX 提醒需要运行本机 Python 行情服务。';return}
+ alerts=alerts.filter(r=>r.symbol!==ticker||r.mode!==mode);alerts.push({symbol:ticker,target,mode});
+ saveAlerts();$('alertStatus').textContent='已设置 '+ticker+' 的到价提醒。';drawAlerts();checkAlerts()
+};
+$('notifyPermission').onclick=async()=>{try{const granted='Notification' in window&&await Notification.requestPermission()==='granted';$('alertStatus').textContent=granted?'桌面通知已开启。':'当前使用页面内提醒。'}catch{$('alertStatus').textContent='当前使用页面内提醒。'}};
+drawAlerts();checkAlerts();setInterval(checkAlerts,60000);
+window.addEventListener('resize',()=>plot(frozen||bars));setInterval(()=>{if(mode==='demo'){step++;for(const r of alerts.filter(a=>a.mode==='demo'&&!a.hit)){let b=demo(r.symbol,step);evaluateAlert(r,Math.round((b.c+.01)*100)/100,b.t)}drawAlerts();render()}},5000);setInterval(()=>{if(mode==='iex')fetchLive()},60000);load().catch(()=>{$('notice').textContent='记录存储不可用，模拟下单已暂停。';render()});render();
 </script></html>
