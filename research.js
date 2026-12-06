@@ -44,7 +44,7 @@
   function choose(s,n){
     names[s]??=n||catalog.items.find(v=>v[0]===s)?.[1]||s;
     if(!Array.from($('alertSymbol').options).some(o=>o.value===s))$('alertSymbol').add(new Option(s,s));
-    symbol=s;clearContext();if(mode==='iex')fetchLive();render();historyLoad();$('catalogPanel').open=false;
+    symbol=s;clearContext();if(mode==='iex')fetchLive();render();historyLoad();$('catalogPanel').open=false;location.hash='/stock/'+s;
   }
   window.selectResearchSymbol=choose;
   $('stockSearch').oninput=()=>{page=0;$('catalogPanel').open=true;list()};
