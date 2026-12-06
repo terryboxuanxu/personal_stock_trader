@@ -5,7 +5,7 @@
   let catalog=window.NASDAQ_CATALOG || {items:Object.entries(names),stamp:'内置名单'};
   let period='1d',page=0,points=[],baseline=0,selected=-1,epoch=0,quoteEpoch=0,previous=false;
   const perPage=10, signed=v=>(v>0?'+':'')+v.toFixed(2);
-  const date=t=>new Date(t*1000).toLocaleString('zh-CN',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',...(period==='1d'||period==='1w'?{hour:'2-digit',minute:'2-digit',hour12:false}:{})});
+  const date=t=>new Date(t*1000).toLocaleString(uiLocale,{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',...(period==='1d'||period==='1w'?{hour:'2-digit',minute:'2-digit',hour12:false}:{})});
   const raw=p=>p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
   async function read(path){
     const r=await fetch(api+path,{signal:AbortSignal.timeout(18000),cache:'no-store'});
@@ -22,7 +22,7 @@
   function list(){
     const {matches,visible}=rows(),version=++quoteEpoch;
     $('catalogTitle').textContent='浏览纳斯达克目录 · '+catalog.items.length+' 只上市证券（含 ETF）';
-    $('pageInfo').textContent=matches.length?'第 '+(page+1)+' / '+Math.ceil(matches.length/perPage)+' 页 · '+matches.length+' 项':'无匹配结果';
+    $('pageInfo').textContent=matches.length?(uiLanguage==='en'?'Page ':'第 ')+(page+1)+' / '+Math.ceil(matches.length/perPage)+(uiLanguage==='en'?' · ':' 页 · ')+matches.length+' 项':'无匹配结果';
     $('prevPage').disabled=page===0;$('nextPage').disabled=(page+1)*perPage>=matches.length;
     const labels={};
     $('catalogRows').replaceChildren(...visible.map(([s,n])=>{
@@ -37,7 +37,7 @@
       try{
         const result=await read('/api/quotes?symbols='+encodeURIComponent(visible.map(x=>x[0]).join(',')));
         if(version!==quoteEpoch)return;
-        for(const [s,node] of Object.entries(labels)){const q=result[s];node.textContent=q?'$'+raw(q[1])+' · '+new Date(q[0]*1000).toLocaleString('zh-CN',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET':'暂无报价'}
+        for(const [s,node] of Object.entries(labels)){const q=result[s];node.textContent=q?'$'+raw(q[1])+' · '+new Date(q[0]*1000).toLocaleString(uiLocale,{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET':'暂无报价'}
       }catch{if(version===quoteEpoch)$('catalogStatus').textContent+=' 当前报价连接失败。'}
     },220);
   }
@@ -56,10 +56,10 @@
     const g=chart.getContext('2d');g.scale(d,d);if(!points.length)return;
     const values=points.map(p=>p[1]),min=Math.min(...values),max=Math.max(...values),span=max-min||1;
     const x=i=>8+(w-72)*i/Math.max(1,points.length-1),y=v=>12+(h-42)*(max-v)/span;
-    for(let i=0;i<4;i++){const p=max-(max-min)*i/3;g.strokeStyle='#e1e8df';g.beginPath();g.moveTo(8,y(p));g.lineTo(w-59,y(p));g.stroke();g.fillStyle='#536459';g.font='12px monospace';g.fillText(raw(p),w-56,y(p)+4)}
-    g.strokeStyle=values.at(-1)>=baseline?'#25714c':'#a84a43';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>i?g.lineTo(x(i),y(p[1])):g.moveTo(x(i),y(p[1])));g.stroke();
+    for(let i=0;i<4;i++){const p=max-(max-min)*i/3;g.strokeStyle='#293849';g.beginPath();g.moveTo(8,y(p));g.lineTo(w-59,y(p));g.stroke();g.fillStyle='#a1b4c9';g.font='12px monospace';g.fillText(raw(p),w-56,y(p)+4)}
+    g.strokeStyle=values.at(-1)>=baseline?'#69dbc3':'#ff8998';g.lineWidth=2;g.beginPath();points.forEach((p,i)=>i?g.lineTo(x(i),y(p[1])):g.moveTo(x(i),y(p[1])));g.stroke();const shade=g.createLinearGradient(0,0,0,h);shade.addColorStop(0,g.strokeStyle+"52");shade.addColorStop(1,g.strokeStyle+"00");g.lineTo(x(points.length-1),h-21);g.lineTo(x(0),h-21);g.closePath();g.fillStyle=shade;g.fill();
     const i=selected<0?points.length-1:Math.min(selected,points.length-1),[t,p]=points[i];
-    g.strokeStyle='#708573';g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(x(i),5);g.lineTo(x(i),h-21);g.stroke();g.setLineDash([]);g.fillStyle='#203f2d';g.beginPath();g.arc(x(i),y(p),4,0,Math.PI*2);g.fill();
+    g.strokeStyle='#8bb2d2';g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(x(i),5);g.lineTo(x(i),h-21);g.moveTo(8,y(p));g.lineTo(w-59,y(p));g.stroke();g.setLineDash([]);g.fillStyle='#cfedff';g.beginPath();g.arc(x(i),y(p),4,0,Math.PI*2);g.fill();
     g.fillText(date(points[0][0]),8,h-3);g.textAlign='right';g.fillText(date(points.at(-1)[0]),w-8,h-3);
     $('pointReadout').textContent=date(t)+' ET　$'+raw(p)+'　'+(previous?'较前收':'较区间首点')+' '+signed(p-baseline)+' 美元（'+signed((p/baseline-1)*100)+'%）';
   }
@@ -93,7 +93,7 @@
   }
    // The daily views use public history and licensed publishers' linked headlines.
   const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
-  const et=t=>new Date(t).toLocaleString('zh-CN',{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET';
+  const et=t=>new Date(t).toLocaleString(uiLocale,{timeZone:'America/New_York',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ET';
   let watch=['NVDA','AAPL'], briefVersion=0;
   try{const saved=JSON.parse(localStorage.getItem('guanshi.briefWatch')||'null');if(Array.isArray(saved)&&saved.length===2)watch=saved}catch{}
   function newsLine(row){
