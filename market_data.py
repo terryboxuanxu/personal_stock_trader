@@ -22,6 +22,13 @@ def download(url):
 def directory(hour):
     lines=download("https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt").splitlines()
     rows=[[r["Symbol"],r["Security Name"]] for r in csv.DictReader(lines,delimiter="|") if r.get("Test Issue")=="N"]
+    other=download("https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt").splitlines()
+    for row in csv.DictReader(other,delimiter="|"):
+        if row.get("Test Issue")=="N":
+            symbol=row["ACT Symbol"].replace(".","-")
+            if valid(symbol):
+                rows.append([symbol,row["Security Name"]])
+    rows.sort(key=lambda r:r[0])
     if not rows:
         raise ValueError("目录不可用")
     return {"items":rows,"stamp":lines[-1].split("|")[0]}
@@ -66,7 +73,7 @@ def public_data(path,query):
     if path=="/api/history":
         s=query.get("symbol",[""])[0]
         p=query.get("period",[""])[0]
-        if valid(s) and p in PERIODS:
+        if (valid(s) or s in ("^GSPC","^DJI","^IXIC")) and p in PERIODS:
             return history(s,p,bucket)
     if path=="/api/quotes":
         symbols=query.get("symbols",[""])[0]
