@@ -18,17 +18,41 @@
     const img=document.createElement('img');img.className='issuer';img.alt='';img.referrerPolicy='no-referrer';
     img.src='https://www.google.com/s2/favicons?sz=64&domain='+issuers[s][2];img.onerror=()=>img.remove();el.prepend(img);
   };
+  let activeIndex='^GSPC',hoverIndex=null;
+  const indexSeries=new Map(),marketLabels={'^DJI':['道琼斯工业平均指数','Dow Jones Industrial Average'],'^GSPC':['标普 500','S&P 500'],'^IXIC':['纳斯达克综合指数','Nasdaq Composite']};
+  function hero(){
+    const en=uiLanguage==='en',p=indexSeries.get(activeIndex),canvas=$('heroChart'),w=canvas.clientWidth,h=canvas.clientHeight;
+    $('heroName').textContent=marketLabels[activeIndex][en?1:0];$('heroPeriod').textContent=en?'Intraday · index points':'日内走势 · 指数点位';
+    for(const b of $('heroTabs').children)b.classList.toggle('selected',b.dataset.ticker===activeIndex);
+    if(!w||!h)return;
+    const d=devicePixelRatio||1;canvas.width=w*d;canvas.height=h*d;const g=canvas.getContext('2d');g.scale(d,d);
+    if(!p){$('heroValue').textContent='—';$('heroMove').textContent='';$('heroTime').textContent=en?'Waiting for data':'等待数据';return}
+    const a=p.points,i=hoverIndex===null?a.length-1:Math.round(hoverIndex*(a.length-1)),[t,v]=a[i],pct=(v/p.base-1)*100;
+    $('heroValue').textContent=v.toLocaleString(uiLocale,{minimumFractionDigits:2,maximumFractionDigits:2});$('heroMove').textContent=signed(pct)+'%';$('heroMove').className=pct>=0?'up':'down';$('heroTime').textContent=et(t*1000);
+    const vs=a.map(z=>z[1]),lo=Math.min(...vs),span=Math.max(...vs)-lo||1,x=k=>5+(w-10)*k/Math.max(1,a.length-1),y=n=>10+(h-22)*(1-(n-lo)/span);
+    g.strokeStyle='#343437';g.setLineDash([2,5]);for(let k=0;k<4;k++){const yy=10+k*(h-22)/3;g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke()}g.setLineDash([]);
+    g.beginPath();a.forEach((z,k)=>k?g.lineTo(x(k),y(z[1])):g.moveTo(x(k),y(z[1])));g.strokeStyle='#e1e1e6';g.lineWidth=1.6;g.stroke();g.lineTo(w-5,h);g.lineTo(5,h);g.closePath();const fill=g.createLinearGradient(0,0,0,h);fill.addColorStop(0,'#b5b5c538');fill.addColorStop(1,'#b5b5c500');g.fillStyle=fill;g.fill();
+    if(hoverIndex!==null){g.beginPath();g.moveTo(x(i),0);g.lineTo(x(i),h);g.strokeStyle='#99999e';g.stroke()}g.beginPath();g.arc(x(i),y(v),3.5,0,Math.PI*2);g.fillStyle='white';g.fill()
+  }
+  for(const [id,label] of [['^GSPC','S&P 500'],['^IXIC','Nasdaq'],['^DJI','Dow Jones']]){const b=document.createElement('button');b.dataset.ticker=id;b.textContent=label;b.onclick=()=>{activeIndex=id;hoverIndex=null;hero()};$('heroTabs').append(b)}
+  $('heroChart').onpointermove=e=>{hoverIndex=Math.max(0,Math.min(1,(e.offsetX-5)/Math.max(1,e.currentTarget.clientWidth-10)));hero()};
+  $('heroChart').onpointerleave=()=>{hoverIndex=null;hero()};window.addEventListener('resize',hero);
+  async function rail(){const symbols=['TSLA','NVDA','AAPL','MSFT','META'];$('railTitle').textContent=uiLanguage==='en'?'Company quotes':'公司行情';
+    let data={};try{data=await read('/api/quotes?symbols='+symbols.join(','))}catch{}
+    $('railStocks').replaceChildren(...symbols.map(s=>{const b=document.createElement('button'),logo=document.createElement('b'),info=document.createElement('span'),name=document.createElement('small'),price=document.createElement('small');logo.className='railMark';logo.textContent=s[0];window.brandMark(logo,s);const img=logo.querySelector('img');if(img){logo.lastChild.remove();img.onerror=()=>{logo.textContent=s[0]}}
+    info.append(s);name.textContent=displayName(s);info.append(name);price.textContent=data[s]?'$'+raw(data[s][1]):'—';price.title=data[s]?et(data[s][0]*1000):'';b.append(logo,info,price);b.onclick=()=>choose(s);return b}))
+  }
   async function benchmarks(){
     const entries=[['^DJI','道琼斯工业平均指数','Dow Jones Industrial Average'],['^GSPC','标普 500','S&P 500'],['^IXIC','纳斯达克综合指数','Nasdaq Composite']];
     const cards=await Promise.all(entries.map(async ([ticker,zh,en])=>{
       const el=document.createElement('article'),title=document.createElement('b');title.textContent=uiLanguage==='en'?en:zh;el.append(title);
       try{const data=await read('/api/history?symbol='+encodeURIComponent(ticker)+'&period=1d'),v=data.points.map(p=>p[1]),end=v.at(-1),pct=(end/data.base-1)*100;
-        const value=document.createElement('strong'),change=document.createElement('span'),stamp=document.createElement('small');value.textContent=raw(end);change.className=pct>=0?'up':'down';change.textContent=signed(pct)+'%';stamp.textContent=et(data.points.at(-1)[0]*1000);
+        indexSeries.set(ticker,data);const value=document.createElement('strong'),change=document.createElement('span'),stamp=document.createElement('small');value.textContent=raw(end);change.className=pct>=0?'up':'down';change.textContent=signed(pct)+'%';stamp.textContent=et(data.points.at(-1)[0]*1000);
         const lo=Math.min(...v),span=Math.max(...v)-lo||1;
         const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 200 38');svg.setAttribute('preserveAspectRatio','none');
         const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',v.map((p,i)=>[200*i/Math.max(1,v.length-1),36-34*(p-lo)/span].join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',pct>=0?'#72c9a2':'#e58991');line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line);el.append(value,change,svg,stamp);
       }catch{el.append(document.createTextNode(uiLanguage==='en'?' · Data unavailable':' · 暂无指数数据'))}return el;
-    }));$('indices').replaceChildren(...cards)
+    }));$('indices').replaceChildren(...cards);hero()
   }
   function rows(){
     const query=$('stockSearch').value.trim().toUpperCase();
@@ -151,7 +175,7 @@
       $('pickStatus').textContent='行情覆盖 '+p.covered+'/'+p.pool.length+' · 筛选池 '+p.pool.join('、')+' · 数据源 Yahoo Finance。';
     }catch{$('pickStatus').textContent='选股数据未能刷新，请核对卡片日期。'}
   }
-  benchmarks();setInterval(()=>{if(!document.hidden)benchmarks()},60000);loadBrief();loadPicks();setInterval(()=>{if(!document.hidden){loadBrief();loadPicks()}},900000);
+  rail();setInterval(()=>{if(!document.hidden)rail()},60000);benchmarks();setInterval(()=>{if(!document.hidden)benchmarks()},60000);loadBrief();loadPicks();setInterval(()=>{if(!document.hidden){loadBrief();loadPicks()}},900000);
   list();refreshDirectory();historyLoad();window.addEventListener('resize',draw);
   setInterval(()=>{if(!document.hidden){list();historyLoad(true)}},60000);
   setInterval(refreshDirectory,3600000);
