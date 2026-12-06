@@ -11,9 +11,28 @@
     const r=await fetch(api+path,{signal:AbortSignal.timeout(18000),cache:'no-store'});
     if(!r.ok)throw Error('行情暂不可用');return r.json();
   }
+  const issuers={NVDA:['英伟达','NVIDIA','nvidia.com'],AAPL:['苹果','Apple','apple.com'],MSFT:['微软','Microsoft','microsoft.com'],TSLA:['特斯拉','Tesla','tesla.com'],AMZN:['亚马逊','Amazon','amazon.com'],META:['Meta','Meta','meta.com'],GOOG:['谷歌','Alphabet','google.com'],GOOGL:['谷歌','Alphabet','google.com'],COST:['好市多','Costco','costco.com'],PEP:['百事','PepsiCo','pepsico.com'],AMD:['超威半导体','AMD','amd.com'],JPM:['摩根大通','JPMorgan Chase','jpmorganchase.com'],KO:['可口可乐','Coca-Cola','coca-cola.com'],DIS:['迪士尼','Disney','disney.com'],WMT:['沃尔玛','Walmart','walmart.com'],V:['维萨','Visa','visa.com'],TSM:['台积电','TSMC','tsmc.com'],AVGO:['博通','Broadcom','broadcom.com'],ORCL:['甲骨文','Oracle','oracle.com'],NFLX:['奈飞','Netflix','netflix.com'],INTC:['英特尔','Intel','intel.com'],IBM:['IBM','IBM','ibm.com']};
+  const displayName=s=>issuers[s]?.[uiLanguage==='en'?1:0];
+  window.brandMark=(el,s)=>{
+    if(!issuers[s])return;
+    const img=document.createElement('img');img.className='issuer';img.alt='';img.referrerPolicy='no-referrer';
+    img.src='https://www.google.com/s2/favicons?sz=64&domain='+issuers[s][2];img.onerror=()=>img.remove();el.prepend(img);
+  };
+  async function benchmarks(){
+    const entries=[['^DJI','道琼斯工业平均指数','Dow Jones Industrial Average'],['^GSPC','标普 500','S&P 500'],['^IXIC','纳斯达克综合指数','Nasdaq Composite']];
+    const cards=await Promise.all(entries.map(async ([ticker,zh,en])=>{
+      const el=document.createElement('article'),title=document.createElement('b');title.textContent=uiLanguage==='en'?en:zh;el.append(title);
+      try{const data=await read('/api/history?symbol='+encodeURIComponent(ticker)+'&period=1d'),v=data.points.map(p=>p[1]),end=v.at(-1),pct=(end/data.base-1)*100;
+        const value=document.createElement('strong'),change=document.createElement('span'),stamp=document.createElement('small');value.textContent=raw(end);change.className=pct>=0?'up':'down';change.textContent=signed(pct)+'%';stamp.textContent=et(data.points.at(-1)[0]*1000);
+        const lo=Math.min(...v),span=Math.max(...v)-lo||1;
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 200 38');svg.setAttribute('preserveAspectRatio','none');
+        const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',v.map((p,i)=>[200*i/Math.max(1,v.length-1),36-34*(p-lo)/span].join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',pct>=0?'#72c9a2':'#e58991');line.setAttribute('vector-effect','non-scaling-stroke');svg.append(line);el.append(value,change,svg,stamp);
+      }catch{el.append(document.createTextNode(uiLanguage==='en'?' · Data unavailable':' · 暂无指数数据'))}return el;
+    }));$('indices').replaceChildren(...cards)
+  }
   function rows(){
     const query=$('stockSearch').value.trim().toUpperCase();
-    const matches=catalog.items.filter(([s,n])=>!query||s.includes(query)||n.toUpperCase().includes(query)||(names[s]||'').toUpperCase().includes(query));
+    const matches=catalog.items.filter(([s,n])=>!query||s.includes(query)||n.toUpperCase().includes(query)||(issuers[s]?.[0]||'').toUpperCase().includes(query)||(names[s]||'').toUpperCase().includes(query));
     if(query)matches.sort((a,b)=>Number(b[0]===query)-Number(a[0]===query));
     page=Math.min(page,Math.max(0,Math.ceil(matches.length/perPage)-1));
     return {matches,visible:matches.slice(page*perPage,(page+1)*perPage)};
@@ -21,13 +40,13 @@
   let debounce;
   function list(){
     const {matches,visible}=rows(),version=++quoteEpoch;
-    $('catalogTitle').textContent='浏览纳斯达克目录 · '+catalog.items.length+' 只上市证券（含 ETF）';
+    $('catalogTitle').textContent='浏览证券目录 · '+catalog.items.length+' 只上市证券（含 ETF）';
     $('pageInfo').textContent=matches.length?(uiLanguage==='en'?'Page ':'第 ')+(page+1)+' / '+Math.ceil(matches.length/perPage)+(uiLanguage==='en'?' · ':' 页 · ')+matches.length+' 项':'无匹配结果';
     $('prevPage').disabled=page===0;$('nextPage').disabled=(page+1)*perPage>=matches.length;
     const labels={};
     $('catalogRows').replaceChildren(...visible.map(([s,n])=>{
       const b=document.createElement('button'),ticker=document.createElement('b'),name=document.createElement('span'),q=document.createElement('small');
-      ticker.textContent=s;name.textContent=n;name.title=n;q.textContent='—';labels[s]=q;
+      ticker.textContent=s;name.textContent=displayName(s)||n;window.brandMark(name,s);name.title=n;q.textContent='—';labels[s]=q;
       b.append(ticker,name,q);b.onclick=()=>choose(s,n);return b;
     }));
     $('catalogStatus').textContent='Nasdaq Trader · '+catalog.stamp+' · 当前页每分钟查询，报价可能延迟。';
@@ -42,7 +61,7 @@
     },220);
   }
   function choose(s,n){
-    names[s]??=n||catalog.items.find(v=>v[0]===s)?.[1]||s;
+    names[s]=displayName(s)||names[s]||n||catalog.items.find(v=>v[0]===s)?.[1]||s;
     if(!Array.from($('alertSymbol').options).some(o=>o.value===s))$('alertSymbol').add(new Option(s,s));
     symbol=s;clearContext();if(mode==='iex')fetchLive();render();historyLoad();$('catalogPanel').open=false;location.hash='/stock/'+s;
   }
@@ -125,14 +144,14 @@
       $('pickSession').textContent=p.weekend?'周末休市 · 下一交易日观察':'基于最近可用收盘价 · 模拟候选';
       $('pickList').replaceChildren(...p.picks.map(row=>{
         const card=document.createElement('article'),button=make('button','查看走势');
-        card.append(make('h3',row.symbol),make('small',row.date+' 收盘 · $'+raw(row.price)),make('p','20 日涨幅 +'+(row.gain*100).toFixed(2)+'%'),make('p','同期最大回撤 '+(row.drawdown*100).toFixed(2)+'%'));
+        const heading=make('h3',[displayName(row.symbol),row.symbol].filter(Boolean).join(' · '));window.brandMark(heading,row.symbol);card.append(heading,make('small',row.date+' 收盘 · $'+raw(row.price)),make('p','20 日涨幅 +'+(row.gain*100).toFixed(2)+'%'),make('p','同期最大回撤 '+(row.drawdown*100).toFixed(2)+'%'));
         button.onclick=()=>{period='1m';choose(row.symbol);$('historyTitle').scrollIntoView({behavior:'smooth',block:'center'})};card.append(button);return card;
       }));
       if(!p.picks.length)$('pickList').append(make('p',p.covered?'本次可用样本中没有符合条件的候选。':'未取得可用行情，暂缓推荐。'));
       $('pickStatus').textContent='行情覆盖 '+p.covered+'/'+p.pool.length+' · 筛选池 '+p.pool.join('、')+' · 数据源 Yahoo Finance。';
     }catch{$('pickStatus').textContent='选股数据未能刷新，请核对卡片日期。'}
   }
-  loadBrief();loadPicks();setInterval(()=>{if(!document.hidden){loadBrief();loadPicks()}},900000);
+  benchmarks();setInterval(()=>{if(!document.hidden)benchmarks()},60000);loadBrief();loadPicks();setInterval(()=>{if(!document.hidden){loadBrief();loadPicks()}},900000);
   list();refreshDirectory();historyLoad();window.addEventListener('resize',draw);
   setInterval(()=>{if(!document.hidden){list();historyLoad(true)}},60000);
   setInterval(refreshDirectory,3600000);
