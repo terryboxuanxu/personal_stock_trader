@@ -242,11 +242,10 @@ function replay(){
   h('div',{},h('small',{text:L('可用现金','Cash')}),h('b',{text:usd(book.cash)})),
   h('div',{},h('small',{text:ticker+L(' 持仓',' position')}),h('b',{text:held.toFixed(4)}),h('span',{class:'muted',text:usd(held*r[4])}))));
  const amount=h('input',{type:'number',min:'1',step:'1',value:read('amount',25),inputmode:'decimal','aria-label':L('金额（美元）','Amount (USD)')});
- amount.oninput=()=>save('amount',Number(amount.value)||25);
- const quick=h('div',{class:'quick'});for(const v of [10,25,50,100])quick.append(h('button',{type:'button',onclick:()=>{amount.value=v;save('amount',v)}},'$'+v));
- quick.append(h('button',{type:'button',onclick:()=>{amount.value=Math.floor(held*r[4]*100)/100||0}},L('全部持仓','All held')));
- const status=h('p',{class:'status',role:'status'});
- function step(s){if(done)return;const p=rows[next][1],a=Number(amount.value),q=a/p;
+ let sellAll=false;amount.oninput=()=>{sellAll=false;save('amount',Number(amount.value)||25)};
+ const status=h('p',{class:'status',role:'status'});const quick=h('div',{class:'quick'});for(const v of [10,25,50,100])quick.append(h('button',{type:'button',onclick:()=>{amount.value=v;save('amount',v)}},'$'+v));
+ quick.append(h('button',{type:'button',disabled:!(held>0),onclick:()=>{amount.value=(Math.floor(held*r[4]*100)/100).toFixed(2);sellAll=true;status.textContent=L('将按全部股数在下一开盘价卖出。','Sells every share at the next open.');status.className='status'}},L('全部持仓','All held')));
+  function step(s){if(done)return;const p=rows[next][1],all=s===-1&&sellAll&&held>0,q=all?held:Number(amount.value)/p,a=all?held*p:Number(amount.value);
   if(s&&(!(a>=1)||!Number.isFinite(a)||(s===1?a>book.cash+1e-9:q>held+1e-9))){status.textContent=s===1&&a>book.cash?L('现金不足。','Not enough cash.'):s===-1&&q>held?L('持仓不足，按下一开盘价可卖约 ','Position too small; at the next open you can sell about ')+usd(held*p):L('请输入至少 1 美元。','Enter at least $1.');status.className='status down';amount.focus();return}
   if(s){book.cash-=s*a;book.pos[ticker]=Math.max(0,held+s*q);book.journal.push({ticker,side:s,price:p,amount:a,decision:date(r[0]),fill:date(rows[next][0])})}
   book.day=next;save('account',book);drawLab(page);
