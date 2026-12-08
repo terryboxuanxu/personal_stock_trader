@@ -1,4 +1,4 @@
-# 观市 · 设计说明（2026-12-08 改版）
+# 觀市 · 设计说明（2026-12-08 改版）
 
 ## 方向
 干净暗黑，玻璃质感只给控件；苹果式通透感。参考了 Apple Liquid Glass 规范、Robinhood Legend、TradingView、Apple Stocks、moomoo，以及 images/11–14 的参考图。

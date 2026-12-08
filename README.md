@@ -1,4 +1,4 @@
-# 个人股票交易室 · 观市
+# 个人股票交易室 · 觀市
 
 **在线版：** https://terryboxuanxu.github.io/personal_stock_trader/
 
