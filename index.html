@@ -270,7 +270,7 @@ body:not([data-page=stock]) main>.head>label{display:none}
 <section class="panel bottom"><h2>买入到价提醒</h2><small>按卖一价触发一次。页面开启时监测已设提醒的股票；浏览器后台可能延迟。</small>
 <form id="alertForm" class="watch"><select aria-label="提醒股票" id="alertSymbol"><option>NVDA</option><option>AAPL</option><option>MSFT</option></select><input id="alertPrice" aria-label="目标买价（美元）" style="width:155px" type="number" step=".01" min=".01" required placeholder="目标买价（美元）"><button>保存到价提醒</button><button type="button" id="notifyPermission">启用桌面通知</button></form><small id="alertSource"></small><div role="status" id="alertStatus"></div><div id="alertList"></div></section>
 <section class="panel bottom"><div class="head"><h2 id="tableTitle">模拟持仓</h2><div class="tabs" id="views"></div></div><div class="scroll" id="records"></div><div class="detail"><h3>训练账户</h3><p id="storeInfo"></p><form id="restartForm" class="watch"><label>新一轮虚拟本金（美元）<input id="capital" type="number" value="1000" min="1" max="10000000" step=".01" required></label><button>开启新一轮</button></form><small>新一轮从空仓开始；上一轮交易、行情快照与补记仍保留在决策日志。</small><p id="resetMsg" role="status"></p></div></section></main><dialog id="noteDialog" aria-labelledby="noteTitle"><form class="form" id="noteForm"><h2 id="noteTitle">成交后补记</h2><small id="noteTrade"></small><label>复盘备注<textarea id="noteText" maxlength="600" placeholder="想留给以后复盘的一句话"></textarea></label><small id="noteStatus" role="status"></small><div class="tabs"><button type="button" id="closeNote">关闭</button><button class="primary" id="saveNote">保存补记</button></div></form></dialog>
-<script src="catalog.js"></script><script>
+<script src="catalog.js?v=20261208b"></script><script>
 'use strict';
 const uiLanguage=localStorage.getItem('guanshi.lang')==='en'?'en':'zh';
 const uiLocale=uiLanguage==='en'?'en-US':'zh-CN';
@@ -421,7 +421,7 @@ $('alertForm').onsubmit=ev=>{ev.preventDefault();let target=Number($('alertPrice
 $('notifyPermission').onclick=async()=>{try{const granted='Notification' in window&&await Notification.requestPermission()==='granted';$('alertStatus').textContent=granted?'桌面通知已开启。':'当前使用页面内提醒。'}catch{$('alertStatus').textContent='当前使用页面内提醒。'}};
 drawAlerts();checkAlerts();setInterval(checkAlerts,60000);
 window.addEventListener('resize',()=>plot(frozen||bars));setInterval(()=>{if(mode==='demo'&&!paused){step++;localStorage.setItem('guanshi.step',step);for(const r of alerts.filter(a=>a.mode==='demo'&&!a.hit)){let b=demo(r.symbol,step);evaluateAlert(r,Math.round((b.c+.01)*100)/100,b.t)}drawAlerts();render()}},5000);setInterval(()=>{if(mode==='iex')fetchLive()},60000);load().catch(()=>{$('notice').textContent='记录存储不可用，模拟下单已暂停。';render()});render();
-</script><script src="research.js"></script><script>
+</script><script src="research.js?v=20261208b"></script><script>
 const mainGrid=document.querySelector('.grid'),account=$('records').closest('section'),alertPage=$('alertForm').closest('section'),pickPage=$('pickHeading').closest('section'),briefPage=$('briefHeading').closest('section');
 const marketPage=document.createElement('section');marketPage.className='panel directoryPanel';mainGrid.before(marketPage);
 marketPage.append($('stockSearch').parentElement,$('catalogPanel'),$('watch'));
