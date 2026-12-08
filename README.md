@@ -1,4 +1,10 @@
-# 个人股票交易室
+# 个人股票交易室 · 觀市
+
+**在线版：** https://terryboxuanxu.github.io/personal_stock_trader/
+
+在线版是纯静态页面（GitHub Pages），任何人都能打开。历史实训、分级题库和模拟下单都能用，记录保存在各自浏览器的本地存储。实时行情、全量目录、今日选股和盘前日报需要本机 Python 服务提供数据，在线版会显示“暂无数据”。
+
+设计说明见 [DESIGN-NOTES.md](DESIGN-NOTES.md)。
 
 一个中文美股模拟工作台，提供分钟 K 线、碎股练习、决策日志和持仓复盘。
 
