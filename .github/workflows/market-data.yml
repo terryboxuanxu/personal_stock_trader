@@ -1,0 +1,38 @@
+name: market-data
+# Refreshes the live-data branch that the static site reads through raw.githubusercontent.com.
+# Every 5 minutes on weekdays during US trading hours (UTC 13:00-21:59 covers both EST and EDT),
+# plus one run after the close for the daily bars.
+on:
+  schedule:
+    - cron: "*/5 13-21 * * 1-5"
+    - cron: "25 22 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: [live-market]
+    paths: [tools/fetch_market.py, .github/workflows/market-data.yml]
+permissions:
+  contents: write
+concurrency:
+  group: market-data
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load current data
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin live-data; then git archive FETCH_HEAD | tar -x -C out; fi
+      - name: Fetch bars
+        run: python3 tools/fetch_market.py out $([ "${{ github.event_name }}" != "schedule" ] && echo --daily)
+      - name: Publish live-data branch
+        run: |
+          cd out
+          git init -q -b live-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Market data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live-data
