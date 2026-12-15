@@ -97,5 +97,5 @@ async function api(path){const u=new URL(path,'https://x'),p=u.searchParams;
  if(u.pathname==='/api/picks')return picks();
  throw Error('not available')}
 
-window.Market={hosted,api,quote,quotes,intraday,history,daily,brief,UNIVERSE,nyDay,get lastQuoteAt(){return lastQuoteAt}};
+window.Market={hosted,api,quote,quotes,intraday,history,daily,brief,picks,UNIVERSE,nyDay,get lastQuoteAt(){return lastQuoteAt}};
 })();
