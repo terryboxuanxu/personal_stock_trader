@@ -55,6 +55,18 @@ async function intraday(sym){
  if(pts.length===1&&q&&q.o>0){const open=q.t-((nyMinutes(q.t)-570)*60);if(open<q.t)pts.unshift([open,q.o])}
  return {pts,prev:q?.pc||b?.prev||null,q,week:b?.week||[],backfill:b?.fetched||null}}
 
+/* Minute candles for the stock desk: backfilled OHLCV bars, then one bar per minute from live quotes. */
+async function desk(sym){
+ const [b,q]=await Promise.all([UNIVERSE.includes(sym)?raw('intraday/'+sym+'.json',60000).catch(()=>null):null,quote(sym).catch(()=>null)]);
+ const day=q?nyDay(q.t):b?.pts?.length?nyDay(b.pts.at(-1)[0]):null;
+ const src=b?.bars||(b?.pts||[]).map((p,i,a)=>{const o=i?a[i-1][1]:p[1];return [p[0],o,Math.max(o,p[1]),Math.min(o,p[1]),p[1],0]});
+ const bars=src.filter(r=>nyDay(r[0])===day).map(r=>({t:r[0]*1000,o:r[1],h:r[2],l:r[3],c:r[4],v:r[5]}));
+ const add=(t,p)=>{const m=Math.floor(t/60)*60000,last=bars.at(-1);if(last&&m<=last.t){if(m===last.t){last.c=p;last.h=Math.max(last.h,p);last.l=Math.min(last.l,p)}return}
+  const o=last?last.c:(q?.o||p);bars.push({t:m,o,h:Math.max(o,p),l:Math.min(o,p),c:p,v:0})};
+ for(const [t,p] of (ticks[sym]?.day===day?ticks[sym].pts:[]))add(t,p);
+ if(q)add(q.t,q.c);
+ return {bars,quote:q,closed:!q||Date.now()/1000-q.t>600,backfill:b?.fetched||null}}
+
 const spans={'1m':31,'3m':92,'6m':183,'1y':366,'3y':1096,'5y':1827,'10y':3653};
 async function history(sym,period){
  if(period==='1d'){const d=await intraday(sym);if(!d.pts.length)throw Error('no data');
@@ -97,5 +109,5 @@ async function api(path){const u=new URL(path,'https://x'),p=u.searchParams;
  if(u.pathname==='/api/picks')return picks();
  throw Error('not available')}
 
-window.Market={hosted,api,quote,quotes,intraday,history,daily,brief,picks,UNIVERSE,nyDay,get lastQuoteAt(){return lastQuoteAt}};
+window.Market={hosted,api,quote,quotes,intraday,history,daily,brief,picks,desk,UNIVERSE,nyDay,get lastQuoteAt(){return lastQuoteAt}};
 })();

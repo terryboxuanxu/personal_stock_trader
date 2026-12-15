@@ -57,14 +57,18 @@ def daily(symbol):
 def intraday(symbol):
     res = chart(symbol, "1d", "1m")
     meta = res.get("meta", {})
-    closes = res["indicators"]["quote"][0]["close"]
+    q = res["indicators"]["quote"][0]
+    closes = q["close"]
     pts = [[int(t), rnd(c)] for t, c in zip(res.get("timestamp") or [], closes) if c is not None]
+    bars = [[int(t), rnd(o), rnd(h), rnd(l), rnd(c), int(v or 0)]
+            for t, o, h, l, c, v in zip(res.get("timestamp") or [], q["open"], q["high"], q["low"], closes, q["volume"])
+            if None not in (o, h, l, c)]
     week = chart(symbol, "5d", "15m")
     wc = week["indicators"]["quote"][0]["close"]
     wpts = [[int(t), rnd(c)] for t, c in zip(week.get("timestamp") or [], wc) if c is not None]
     return {"s": symbol, "prev": rnd(meta.get("chartPreviousClose") or meta.get("previousClose")),
             "price": rnd(meta.get("regularMarketPrice")), "time": meta.get("regularMarketTime"),
-            "pts": pts, "week": wpts, "fetched": int(time.time())}
+            "pts": pts, "bars": bars, "week": wpts, "fetched": int(time.time())}
 
 
 def main():
