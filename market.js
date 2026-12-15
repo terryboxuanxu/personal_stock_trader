@@ -65,7 +65,9 @@ async function desk(sym){
   const o=last?last.c:(q?.o||p);bars.push({t:m,o,h:Math.max(o,p),l:Math.min(o,p),c:p,v:0})};
  for(const [t,p] of (ticks[sym]?.day===day?ticks[sym].pts:[]))add(t,p);
  if(q)add(q.t,q.c);
- return {bars,quote:q,closed:!q||Date.now()/1000-q.t>600,backfill:b?.fetched||null}}
+ /* Quote API unreachable or rate-limited: fall back to the last price the data job saved, so the change is still vs prior close. */
+ const fq=q||(b?.price&&b?.prev?{c:b.price,d:b.price-b.prev,dp:(b.price/b.prev-1)*100,pc:b.prev,o:bars[0]?.o,t:b.time||bars.at(-1)?.t/1000}:null);
+ return {bars,quote:fq,closed:!fq||Date.now()/1000-fq.t>600,backfill:b?.fetched||null}}
 
 const spans={'1m':31,'3m':92,'6m':183,'1y':366,'3y':1096,'5y':1827,'10y':3653};
 async function history(sym,period){
