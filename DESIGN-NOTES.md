@@ -19,3 +19,9 @@
 ## 代码位置
 - index.html `<style>`：整套设计令牌（:root 变量）与组件样式，替换了原先叠加的六层覆盖样式。
 - research.js 末尾：训练模块（replay / quiz / monitor）已重写。localStorage 键 lab.account / lab.answers / lab.watch 不变，旧进度继续可用；新增 lab.ticker / lab.level / lab.num / lab.win / lab.amount。
+
+## 2026-12-15 更新
+- **K 线图**：实训和题库统一用 SVG 蜡烛图（lab.js `kchart`），支持成交量、20/50 日均线、布林带、RSI 面板、水平价位线、标注和十字线读数。
+- **实训**：多股票共用一个交易日历（SPY），账户存在 `lab.replay2`。专题行情的说明只写背景、不剧透结果。
+- **题库**：`quiz.js` 负责读图题模板和答题界面，`quiz-bank.js` 存概念题。读图题只从 2025-12-31 之前的数据出题，新数据进来时题目不变。答题记录存在 `lab.answers2`（按选项序号和对错保存）。
+- **行情**：`market.js` 在静态网站上代替 server.py 的 /api 接口，所有页面共用一个每分钟的报价缓存和请求配额。

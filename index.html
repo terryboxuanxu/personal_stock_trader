@@ -254,6 +254,56 @@ body[data-page=markets] #routeInfo{display:none}
 body:not([data-page=stock]) main>.head>label{display:none}
 .ticket .fine{margin-top:-6px}#restartForm,#alertForm{align-items:flex-end}#restartForm label{flex:0 1 220px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px 12px 10px}.tileQuote{flex-wrap:wrap;gap:4px}.tileQuote b{font-size:19px}.tile .mono{display:none}.tile>small{font-size:11px}}
+
+/* ---------- 2026-12-15: candlestick charts, drills, explanations ---------- */
+.kwrap{margin:10px 0 6px}.klegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:6px;font-size:12px;color:var(--muted)}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg::before{content:"";width:14px;height:2px;border-radius:2px;background:currentColor}
+.lg.ma20{color:#f5c451}.lg.ma50{color:#b18cff}.lg.bbk{color:#7cc4ff}.lg.vavgk{color:#f5c451}.lg.lvlk{color:#e7e9ec}.lg.lvlk::before{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}.lg.cmpA{color:#7cc4ff}.lg.cmpB{color:#9ba1a9}
+.kchart{position:relative;height:var(--h);padding-right:58px;border-radius:12px;touch-action:pan-y;cursor:crosshair;outline-offset:4px}
+.kchart svg{display:block;width:100%;height:100%;overflow:visible}
+.kchart line,.kchart polyline,.kchart rect{vector-effect:non-scaling-stroke}
+.kchart .gl{stroke:rgba(255,255,255,.05);stroke-dasharray:2 4}
+.kchart .wk{stroke-width:1}.kchart .wk.cu{stroke:var(--up)}.kchart .wk.cd{stroke:var(--down)}
+.kchart .bd.cu{fill:var(--up)}.kchart .bd.cd{fill:var(--down)}
+.kchart .bd,.kchart .wk,.kchart .vb{opacity:.9}.kchart .hl{opacity:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.7))}
+.kchart .vb.cu{fill:rgba(61,220,145,.38)}.kchart .vb.cd{fill:rgba(255,107,120,.38)}.kchart .vb.hl{fill-opacity:1}
+.kchart .ma{fill:none;stroke-width:1.6}.kchart .ma20{stroke:#f5c451}.kchart .ma50{stroke:#b18cff}
+.kchart .vavg{fill:none;stroke:#f5c451;stroke-width:1.4;stroke-dasharray:4 3}
+.kchart .bbf{fill:rgba(124,196,255,.08)}.kchart .bbl{fill:none;stroke:rgba(124,196,255,.55);stroke-width:1}
+.kchart .lvl{stroke:#e7e9ec;stroke-width:1.2;stroke-dasharray:6 4;opacity:.8}.kchart .lvl.soft{stroke:rgba(255,255,255,.25);stroke-width:1}
+.kchart .rsi{fill:none;stroke:#7cc4ff;stroke-width:1.6}.kchart .rbg{fill:rgba(124,196,255,.05)}
+.kchart .cmp{fill:none;stroke-width:2}.kchart .cmpA{stroke:#7cc4ff;filter:drop-shadow(0 0 5px rgba(124,196,255,.5))}.kchart .cmpB{stroke:#9ba1a9}
+.kchart .band{fill:rgba(255,255,255,.06)}.kchart .div{stroke:rgba(255,255,255,.3);stroke-dasharray:3 4}
+.kchart .cx{stroke:rgba(255,255,255,.4);stroke-dasharray:3 3;opacity:0}.kchart.hover .cx{opacity:1}.kchart.hover .ctip{opacity:1}
+.kscale{position:absolute;top:0;right:0;bottom:0;width:56px;pointer-events:none;font:11px var(--mono);color:var(--faint)}
+.kscale span{position:absolute;right:0;transform:translateY(-50%);white-space:nowrap}.kscale .tag{font-family:var(--ui);color:var(--faint);right:auto;left:-6px;transform:translate(-100%,-50%)}
+.kscale .lvlTag{color:#0b0c0d;background:#e7e9ec;padding:1px 5px;border-radius:5px;font-weight:600}
+.kover{position:absolute;inset:0 58px 0 0;pointer-events:none}
+.kmark{position:absolute;transform:translate(-50%,-50%);min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border-radius:6px;font:700 11px var(--ui);font-style:normal;color:#0b0c0d;background:#e7e9ec;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.kmark.buy{background:var(--up)}.kmark.sell{background:var(--down)}.kmark.note{background:#f5c451}.dayProgress small{white-space:nowrap}
+@media(max-width:700px){.scenBar{flex-wrap:wrap}.scenBar .dayProgress{flex:1 1 55%;min-width:0}}
+.kdates{display:flex;justify-content:space-between;padding:4px 58px 0 0;font:11px var(--mono);color:var(--faint)}
+.scenBar{align-items:center}.scenInfo{display:grid;gap:2px;flex:1 1 280px}.scenInfo b{font:600 17px var(--display)}
+.scenGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.scenCard{display:grid;gap:4px;align-items:start;justify-items:start;min-height:96px;padding:14px;border-radius:16px;text-align:left;white-space:normal}
+.scenCard b{font-size:15px}.scenCard small{font-size:12px;color:var(--ink2);font-weight:400}.scenCard span{font-size:11px}
+.scenCard.on{box-shadow:var(--glass-edge),0 0 0 1px rgba(61,220,145,.6)}
+.seg.scroller{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;margin-bottom:12px;scrollbar-width:thin}
+.seg.scroller button{flex:none}.seg button.held span::after{content:" ●";color:var(--up);font-size:9px;vertical-align:top}
+.chartTools{display:flex;gap:8px;align-items:center}.ghost.small{min-height:30px;padding:3px 11px;font-size:12px}.ghost.small.on{color:#fff;background:var(--glass-hi);box-shadow:var(--glass-edge)}
+.review{margin-top:14px}.review h2{font-size:18px;margin-bottom:12px}
+.revGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.revGrid div{display:grid;gap:2px}.revGrid b{font:600 22px var(--display);font-variant-numeric:tabular-nums}
+.revChart{margin-top:6px}.tips{margin:12px 0 0;padding-left:18px;color:var(--ink2);font-size:14px;display:grid;gap:6px}
+.options.four{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.options.four{grid-template-columns:1fr}}
+.chartPill{color:#7cc4ff;background:rgba(124,196,255,.12);box-shadow:inset 0 0 0 1px rgba(124,196,255,.3)}
+.explainBox{display:grid;gap:16px;margin-top:6px;padding:18px;border-radius:16px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line);animation:rise .35s var(--ease)}
+.explainBox h3{font-size:14px;color:var(--ink);margin-bottom:6px}.explainBox p,.explainBox li{font-size:14px;line-height:1.7;color:var(--ink2)}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:10px 14px;border-radius:12px}.verdict.up{background:var(--up-soft)}.verdict.down{background:var(--down-soft)}.verdict span{color:var(--ink)}
+.whyNot{list-style:none;margin:0;padding:0;display:grid;gap:10px}.whyNot li{display:grid;gap:3px;padding-left:12px;border-left:2px solid var(--line2)}.whyNot li.mine{border-left-color:var(--down)}.whyNot b{font-size:13px;color:var(--ink)}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+.tileName{flex:1;display:grid}.tileName small{font-size:11px}.tileMeta{display:flex;justify-content:space-between;gap:8px;margin-top:4px}.tileMeta small{font-size:11px}
+.live{color:var(--up);font-size:11px}.countdown{font-variant-numeric:tabular-nums}.lchart .gl.base{stroke:rgba(255,255,255,.25);stroke-dasharray:3 4}
+@media(max-width:600px){.kchart{padding-right:44px}.kscale{width:42px}.kover{right:44px}.kdates{padding-right:44px}.kscale .tag{display:none}}
 /* ---------- Accessibility ---------- */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce){header,#routeNav,.panel,.card,.tile,.marketHero,.quoteRail,.metrics,#indices article,dialog,.toast,.ctip,button,select{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.panel,.card,.tile,.marketHero,.quoteRail,.metrics,#indices article,dialog{background:#15171a}header,#routeNav{background:#0b0c0d}}
@@ -270,7 +320,7 @@ body:not([data-page=stock]) main>.head>label{display:none}
 <section class="panel bottom"><h2>买入到价提醒</h2><small>按卖一价触发一次。页面开启时监测已设提醒的股票；浏览器后台可能延迟。</small>
 <form id="alertForm" class="watch"><select aria-label="提醒股票" id="alertSymbol"><option>NVDA</option><option>AAPL</option><option>MSFT</option></select><input id="alertPrice" aria-label="目标买价（美元）" style="width:155px" type="number" step=".01" min=".01" required placeholder="目标买价（美元）"><button>保存到价提醒</button><button type="button" id="notifyPermission">启用桌面通知</button></form><small id="alertSource"></small><div role="status" id="alertStatus"></div><div id="alertList"></div></section>
 <section class="panel bottom"><div class="head"><h2 id="tableTitle">模拟持仓</h2><div class="tabs" id="views"></div></div><div class="scroll" id="records"></div><div class="detail"><h3>训练账户</h3><p id="storeInfo"></p><form id="restartForm" class="watch"><label>新一轮虚拟本金（美元）<input id="capital" type="number" value="1000" min="1" max="10000000" step=".01" required></label><button>开启新一轮</button></form><small>新一轮从空仓开始；上一轮交易、行情快照与补记仍保留在决策日志。</small><p id="resetMsg" role="status"></p></div></section></main><dialog id="noteDialog" aria-labelledby="noteTitle"><form class="form" id="noteForm"><h2 id="noteTitle">成交后补记</h2><small id="noteTrade"></small><label>复盘备注<textarea id="noteText" maxlength="600" placeholder="想留给以后复盘的一句话"></textarea></label><small id="noteStatus" role="status"></small><div class="tabs"><button type="button" id="closeNote">关闭</button><button class="primary" id="saveNote">保存补记</button></div></form></dialog>
-<script src="catalog.js?v=20261208b"></script><script>
+<script src="catalog.js?v=20261215a"></script><script>
 'use strict';
 const uiLanguage=localStorage.getItem('guanshi.lang')==='en'?'en':'zh';
 const uiLocale=uiLanguage==='en'?'en-US':'zh-CN';
@@ -421,7 +471,7 @@ $('alertForm').onsubmit=ev=>{ev.preventDefault();let target=Number($('alertPrice
 $('notifyPermission').onclick=async()=>{try{const granted='Notification' in window&&await Notification.requestPermission()==='granted';$('alertStatus').textContent=granted?'桌面通知已开启。':'当前使用页面内提醒。'}catch{$('alertStatus').textContent='当前使用页面内提醒。'}};
 drawAlerts();checkAlerts();setInterval(checkAlerts,60000);
 window.addEventListener('resize',()=>plot(frozen||bars));setInterval(()=>{if(mode==='demo'&&!paused){step++;localStorage.setItem('guanshi.step',step);for(const r of alerts.filter(a=>a.mode==='demo'&&!a.hit)){let b=demo(r.symbol,step);evaluateAlert(r,Math.round((b.c+.01)*100)/100,b.t)}drawAlerts();render()}},5000);setInterval(()=>{if(mode==='iex')fetchLive()},60000);load().catch(()=>{$('notice').textContent='记录存储不可用，模拟下单已暂停。';render()});render();
-</script><script src="research.js?v=20261208b"></script><script>
+</script><script src="market.js?v=20261215a"></script><script src="research.js?v=20261215a"></script><script src="quiz-bank.js?v=20261215a"></script><script src="quiz.js?v=20261215a"></script><script src="lab.js?v=20261215a"></script><script>
 const mainGrid=document.querySelector('.grid'),account=$('records').closest('section'),alertPage=$('alertForm').closest('section'),pickPage=$('pickHeading').closest('section'),briefPage=$('briefHeading').closest('section');
 const marketPage=document.createElement('section');marketPage.className='panel directoryPanel';mainGrid.before(marketPage);
 marketPage.append($('stockSearch').parentElement,$('catalogPanel'),$('watch'));
